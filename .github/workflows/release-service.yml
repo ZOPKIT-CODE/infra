@@ -21,6 +21,14 @@ on:
       ref:
         type: string
         default: ""
+    secrets:
+      # Registry token for private GitHub Packages (@zopkit-code scope).
+      # Optional: services whose Dockerfiles don't install private packages
+      # (wrapper, lens) never pass it and build exactly as before. The CRM
+      # passes it so its Dockerfile can mount it as a BuildKit secret —
+      # the token never lands in an image layer.
+      npm_token:
+        required: false
 
 permissions:
   id-token: write
@@ -126,6 +134,8 @@ jobs:
           cache-from: type=gha,scope=${{ inputs.service }}
           cache-to: type=gha,mode=max,scope=${{ inputs.service }}
           provenance: false
+          secrets: |
+            npm_token=${{ secrets.npm_token }}
 
       - name: Release
         id: release
